@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aegis-connectors"
+version = "0.1.0"
+description = "The tools agents use to read a Kubernetes cluster, and the one tool that changes it, only with a person's approval."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+# aegis-contracts and aegis-guard are also needed. They are pinned to commits in requirements-aegis.txt,
+# because pip cannot checksum a Git commit.
+dependencies = [
+    "fastapi>=0.118,<1",
+    "uvicorn>=0.35,<1",
+    "httpx2>=2.16,<3",
+    "pydantic>=2.12,<3",
+    "PyYAML>=6.0.2,<7",
+    "PyJWT[crypto]>=2.10,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9", "ruff==0.17.6", "setuptools>=77"]
+
+[tool.setuptools]
+packages = ["aegis_connectors"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "BLE"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["aegis_connectors"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
