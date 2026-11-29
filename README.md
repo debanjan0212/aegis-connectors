@@ -105,6 +105,7 @@ Run two copies with `python -m aegis_connectors`:
 | `AEGIS_POLICY` | Path to the policy file | aegis-guard's default: reading on, every change off |
 | `AEGIS_APPROVAL_PUBLIC_KEY_FILE` | The public key that checks approvals. The change copy will not start without it | none |
 | `AEGIS_ISSUER`, `AEGIS_AUDIENCE`, `AEGIS_SERVICES` | Sign-in, the same in every Aegis service | empty issuer: this machine only |
+| `AEGIS_JWKS_URL` | Where to fetch the sign-in keys from inside, when a pod cannot reach the address the tokens carry. Must be `https` | fetched from the issuer |
 | `K8S_API` | The Kubernetes API address | inside a cluster: the cluster's own, with the pod's account |
 | `ARGOCD_NAMESPACE` | Where Argo CD keeps its applications | `argocd` |
 | `CONNECTORS_PORT` | Port to listen on | `8082` |
