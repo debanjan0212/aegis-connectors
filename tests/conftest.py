@@ -173,7 +173,7 @@ def agents(keycloak):
 def use(agents):
     """Run a tool the way the agent service does."""
 
-    def call(client, tool, headers=None, run_id="r-1", **arguments):
+    def call(client, tool, /, headers=None, run_id="r-1", **arguments):
         body = {"call": {"id": "c-1", "tool": tool, "arguments": arguments}, "run_id": run_id}
         return client.post(f"/v1/tools/{tool}", json=body, headers=agents | (headers or {}))
 

@@ -35,9 +35,10 @@ RULES = Policy.model_validate(
 )
 
 
-def tool(client, name, headers=None, **arguments):
-    body = {"call": {"id": "c-1", "tool": name, "arguments": arguments}, "run_id": "r-e2e"}
-    return client.post(f"/v1/tools/{name}", json=body, headers=headers or {})
+def tool(client, which, /, headers=None, **arguments):
+    # `which` is positional-only because a tool's own arguments may be called `name`.
+    body = {"call": {"id": "c-1", "tool": which, "arguments": arguments}, "run_id": "r-e2e"}
+    return client.post(f"/v1/tools/{which}", json=body, headers=headers or {})
 
 
 def start(mode, public_key):
