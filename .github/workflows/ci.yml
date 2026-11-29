@@ -1,0 +1,53 @@
+# Two jobs. The first lints and runs the tests against a stand-in Kubernetes that listens on the runner.
+# The second makes a real cluster with kind and runs the tools against it: read its pods, restart a deployment
+# with a signed approval, and check that Kubernetes really replaced the pod.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint and tests
+    uses: debanjan0212/aegis-pipelines/.github/workflows/python-ci.yml@ecfdc7449b0ddd1359cda91a57544810aa22d4f9 # v0.1.0
+    with:
+      python-versions: '["3.11","3.13"]'
+
+  real-cluster:
+    name: The tools against a real Kubernetes (kind)
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: make install
+      - name: Make a cluster with one small deployment
+        run: |
+          kind create cluster --name aegis-connectors --wait 120s
+          kubectl create namespace aegis-e2e
+          kubectl --namespace aegis-e2e create deployment hello --image=registry.k8s.io/pause:3.10
+          kubectl --namespace aegis-e2e rollout status deployment/hello --timeout=180s
+      - name: Run the tools against it, through kubectl proxy
+        run: |
+          kubectl proxy --port=8001 &
+          until curl --silent --fail http://127.0.0.1:8001/version >/dev/null; do sleep 1; done
+          make e2e
+      - name: Show the cluster (only when a step failed)
+        if: failure()
+        run: |
+          kubectl get pods --all-namespaces
+          kubectl --namespace aegis-e2e describe deployment hello
+          kubectl --namespace aegis-e2e get events
