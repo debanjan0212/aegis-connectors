@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- A container image, published to ghcr.io when a new version reaches `main`. Built from checksummed wheels only, on a base
+  with no shell, not root, read-only.
+
 ## 0.1.0
 
 - Five read tools for Kubernetes and Argo CD, and one change tool: restart a deployment.

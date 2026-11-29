@@ -105,6 +105,7 @@ Run two copies with `python -m aegis_connectors`:
 | `AEGIS_POLICY` | Path to the policy file | aegis-guard's default: reading on, every change off |
 | `AEGIS_APPROVAL_PUBLIC_KEY_FILE` | The public key that checks approvals. The change copy will not start without it | none |
 | `AEGIS_ISSUER`, `AEGIS_AUDIENCE`, `AEGIS_SERVICES` | Sign-in, the same in every Aegis service | empty issuer: this machine only |
+| `AEGIS_JWKS_URL` | Where to fetch the sign-in keys from inside, when a pod cannot reach the address the tokens carry. Must be `https` | fetched from the issuer |
 | `K8S_API` | The Kubernetes API address | inside a cluster: the cluster's own, with the pod's account |
 | `ARGOCD_NAMESPACE` | Where Argo CD keeps its applications | `argocd` |
 | `CONNECTORS_PORT` | Port to listen on | `8082` |
@@ -114,6 +115,19 @@ Run two copies with `python -m aegis_connectors`:
 - `GET /healthz` answers with the mode.
 - `GET /v1/tools` on the read copy lists read tools only, and on the change copy change tools only.
 - A network policy should let only the agent service reach either copy. That lives in aegis-deploy.
+
+## The container image
+
+The image is `ghcr.io/debanjan0212/aegis-connectors:<version>`, for amd64 and arm64. It is built on a base with no shell and no
+package manager, runs as user 65532, and needs no writable files, so run it with a read-only filesystem. A version is
+published once, when it reaches `main`, and never replaced. To publish a new one, raise `version` in `pyproject.toml`.
+
+```bash
+make image      # builds aegis-connectors:local on your machine (needs Docker)
+```
+
+Inside a container it listens on this machine only until `AEGIS_ISSUER` is set, which means nothing outside the
+container can reach it. That is on purpose: without sign-in it must not be reachable.
 
 ## If something goes wrong
 
@@ -145,4 +159,3 @@ add it to the policy pack in aegis-guard, and add a test that shows what it refu
 - **More systems.** Metrics, traces, GitHub, Slack. Kubernetes and Argo CD come first because they are already running.
 - **One cluster per copy.** A tenant is recorded with every call but all tenants see the same cluster.
 - **Used approvals are remembered in memory**, so run one change copy.
-- **A container image.** It comes with the cluster install in aegis-deploy.

@@ -1,7 +1,8 @@
 # The same commands run on a laptop and in CI.
-.PHONY: install lint test e2e run lock check
+.PHONY: install lint test e2e run image lock check
 
 PORT ?= 8082
+IMAGE ?= aegis-connectors:local
 # `kubectl proxy` on this machine. It uses whatever cluster your kubectl points at, with your own rights.
 K8S ?= http://127.0.0.1:8001
 
@@ -23,7 +24,11 @@ e2e:  ## the tools against a real cluster through `kubectl proxy`. It restarts t
 run:  ## the read tools on this machine, against `kubectl proxy`. No sign-in, so it answers this machine only
 	K8S_API=$(K8S) CONNECTORS_MODE=read CONNECTORS_PORT=$(PORT) python -m aegis_connectors
 
-lock:  ## after changing dependencies in pyproject.toml (needs uv)
+image:  ## build the container image (needs Docker)
+	docker build --tag $(IMAGE) .
+
+lock:  ## after changing dependencies in pyproject.toml (needs uv). One file for the checks, one for the image
 	uv pip compile pyproject.toml --extra dev --universal --generate-hashes --python-version 3.11 -o requirements.lock
+	uv pip compile pyproject.toml --universal --generate-hashes --python-version 3.11 -o requirements-run.lock
 
 check: lint test
